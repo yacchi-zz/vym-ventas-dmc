@@ -39,3 +39,31 @@ flowchart LR
     Agente -->|"consultas"| MCP
     MCP -->|"solo lectura"| SQLite
 ```
+
+## Componentes de la API (nivel 3)
+
+Vista propuesta; estos componentes aún no están implementados en `app/`.
+
+```mermaid
+flowchart LR
+    Clientes["Streamlit / agente IA"]
+
+    subgraph API["API FastAPI"]
+        RouterCatalogo["Router catálogo"]
+        RouterPedidos["Router pedidos"]
+        Modelos["Modelos Pydantic<br/>solicitud y respuesta"]
+        Datos["Acceso a datos"]
+
+        RouterCatalogo -->|"valida y serializa"| Modelos
+        RouterPedidos -->|"valida y serializa"| Modelos
+        RouterCatalogo -->|"consulta"| Datos
+        RouterPedidos -->|"consulta"| Datos
+    end
+
+    SQLite[("SQLite")]
+
+    Clientes -->|"HTTP"| RouterCatalogo
+    Clientes -->|"HTTP"| RouterPedidos
+    Datos -->|"SQL parametrizado"| SQLite
+    SQLite -->|"resultados"| Datos
+```

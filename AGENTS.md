@@ -8,6 +8,8 @@ Incluye una API FastAPI, una interfaz Streamlit y una base de datos SQLite.
 - Instalar dependencias: `poetry install`
 - Pruebas: `poetry run pytest -q`
 - Estilo: `poetry run ruff check .`
+- Instalar hook Git: `poetry run pre-commit install`
+- Validar hook: `poetry run pre-commit run --all-files`
 
 ## Arquitectura
 - `app/`: aplicación (API FastAPI e interfaz Streamlit).
@@ -20,4 +22,5 @@ Incluye una API FastAPI, una interfaz Streamlit y una base de datos SQLite.
 - Añade dependencias solo con `poetry add`.
 - Usa consultas SQL parametrizadas.
 - Cada endpoint debe tener una prueba.
+- Antes de confirmar cambios, no eludas el hook de Ruff y corrige sus errores.
 - No leas `.env` ni archivos bajo `data/`.
