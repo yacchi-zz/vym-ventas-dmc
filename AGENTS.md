@@ -19,8 +19,14 @@ Incluye una API FastAPI, una interfaz Streamlit y una base de datos SQLite.
 - `db/`: archivos y recursos de base de datos SQLite.
 - `docs/adr/`: registros de decisiones de arquitectura (ADR).
 
+## Herramientas MCP
+- `ventasTec-archivos` permite listar archivos y leer texto del proyecto; es de solo lectura y bloquea `.env`, `.git` y `data`.
+- Para probarlo sin agente, ejecuta `poetry run python scripts/probar_mcp.py` (usa `http://127.0.0.1:8765/mcp` y lee `AGENTS.md` por defecto).
+- Para regenerar la configuración MCP del proyecto, ejecuta `poetry run python scripts/configurar_mcp.py`.
+
 ## Reglas
 - Añade dependencias solo con `poetry add`.
+- Para MCP en Python, usa el SDK oficial `mcp[cli]>=2.3,<3` (serie 2.x) e importa `MCPServer` desde `mcp.server`. No uses `mcp.server.fastmcp` ni `FastMCP`, que corresponden a la serie 1.x.
 - Ejecuta los scripts Python del proyecto con `poetry run`.
 - Usa consultas SQL parametrizadas.
 - Cada endpoint debe tener una prueba.
