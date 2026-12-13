@@ -22,6 +22,7 @@ Incluye una API FastAPI, una interfaz Streamlit y una base de datos SQLite.
 ## Herramientas MCP
 - `ventasTec-archivos` permite listar archivos y leer texto del proyecto; es de solo lectura y bloquea `.env`, `.git` y `data`.
 - Para probarlo sin agente, ejecuta `poetry run python scripts/probar_mcp.py` (usa `http://127.0.0.1:8765/mcp` y lee `AGENTS.md` por defecto).
+- `ventasTec-db` admite consultas SQL de solo lectura (`SELECT`/`WITH`) con un máximo de 50 filas y un límite de 2 segundos, y ofrece `productos_por_subcategoria`; publica el esquema en `esquema://ventasTec`; `buscar_cliente` consulta y `crear_cliente` registra mediante la API (requiere `uvicorn` en ejecución); todas las llamadas quedan auditadas en `logs/auditoria.json`.
 - Para regenerar la configuración MCP del proyecto, ejecuta `poetry run python scripts/configurar_mcp.py`.
 
 ## Reglas
