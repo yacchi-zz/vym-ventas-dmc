@@ -18,3 +18,11 @@
 - Las herramientas de lectura llevan `ToolAnnotations(read_only_hint=True)`; `guardar_nota` lleva `destructive_hint=False`, valida el nombre con `^[a-z0-9-]{1,40}$`, limita el texto a 5 000 caracteres y solo crea archivos nuevos en `docs/notas/`.
 - Se solicitó confirmación antes de probar `guardar_nota`; tras aprobar el slug `ejemplo` y el texto `vans`, la llamada MCP guardó la nota de prueba.
 - Se verificaron las anotaciones mediante MCP HTTP; las pruebas del servidor pasaron (27 aprobadas, 1 omitida) y Ruff pasó.
+
+## Sesión 4 · 13/12/2026
+- Se implementó `ventasTec-db` por stdio con SQLite de solo lectura, authorizer, límite de 50 filas, auditoría y timeout de 2 segundos para consultas.
+- Se añadieron `productos_por_subcategoria`, `buscar_cliente` vía GET a la API y soporte de enmascaramiento de emails en `consulta_sql`; se mantuvieron `crear_cliente`, el recurso `esquema://ventasTec` y el prompt de análisis.
+- Se amplió `scripts/probar_mcp.py` para llamar el servidor db por stdio y se añadieron pruebas unitarias, del cliente MCP en memoria y del producto cartesiano que verifica el timeout.
+- Se documentaron las herramientas MCP en `AGENTS.md`; Ruff, pytest y pre-commit pasaron. Resultado final de pruebas: 73 aprobadas y 1 omitida.
+- Se confirmó el bloqueo de los intentos `DROP TABLE`, multi-sentencia y `WITH ... DELETE`; se probó el alta de un cliente de demostración y luego se eliminó ese registro.
+- Commit: `bc7f83e` — `S4: servidor MCP de base de datos con seguridad en capas y auditoría`.
