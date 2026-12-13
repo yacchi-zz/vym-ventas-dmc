@@ -358,6 +358,50 @@ def test_product_search_includes_zero_stock_products(api_client: TestClient) -> 
     assert response.json()[0]["stock"] == 0
 
 
+@pytest.mark.parametrize(
+    ("producto_id", "cantidad", "disponible", "stock"),
+    [
+        (51, 10, True, 10),
+        (51, 11, False, 10),
+        (50, 1, False, 0),
+    ],
+)
+def test_product_availability_reports_stock_and_requested_quantity(
+    api_client: TestClient,
+    producto_id: int,
+    cantidad: int,
+    disponible: bool,
+    stock: int,
+) -> None:
+    response = api_client.get(
+        f"/productos/{producto_id}/disponible",
+        params={"cantidad": cantidad},
+        headers=_authorization(api_client),
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {"disponible": disponible, "stock": stock}
+
+
+def test_product_availability_rejects_missing_product_and_invalid_quantity(
+    api_client: TestClient,
+) -> None:
+    headers = _authorization(api_client)
+    missing_product = api_client.get(
+        "/productos/999/disponible",
+        params={"cantidad": 1},
+        headers=headers,
+    )
+    invalid_quantity = api_client.get(
+        "/productos/51/disponible",
+        params={"cantidad": 0},
+        headers=headers,
+    )
+
+    assert missing_product.status_code == 404
+    assert invalid_quantity.status_code == 422
+
+
 def test_product_detail_includes_characteristics_and_final_price(
     api_client: TestClient,
 ) -> None:

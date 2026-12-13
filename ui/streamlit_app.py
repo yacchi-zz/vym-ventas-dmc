@@ -6,6 +6,7 @@ from typing import Any
 
 import httpx
 import streamlit as st
+from client_lookup import lookup_client_by_document
 
 DEFAULT_API_URL = os.environ.get("VENTASTEC_API_URL", "http://127.0.0.1:8000")
 UBIGEO_PAGE_SIZE = 500
@@ -294,18 +295,15 @@ def _render_client_lookup(api_url: str, token: str) -> None:
         submitted = st.form_submit_button("Buscar cliente")
     if submitted:
         try:
-            result = _api_request(
-                "GET",
-                "/clientes/por-documento",
+            result = lookup_client_by_document(
+                _api_request,
                 api_url=api_url,
                 token=token,
-                params={
-                    "tipo_documento": document_type,
-                    "nro_documento": document_number,
-                },
+                document_type=document_type,
+                document_number=document_number,
             )
             st.session_state["client_lookup_result"] = result
-        except APIError as error:
+        except (APIError, ValueError) as error:
             st.session_state.pop("client_lookup_result", None)
             st.error(str(error))
 
@@ -371,17 +369,14 @@ def _render_client_update(api_url: str, token: str) -> None:
         submitted = st.form_submit_button("Cargar cliente")
     if submitted:
         try:
-            st.session_state["client_to_update"] = _api_request(
-                "GET",
-                "/clientes/por-documento",
+            st.session_state["client_to_update"] = lookup_client_by_document(
+                _api_request,
                 api_url=api_url,
                 token=token,
-                params={
-                    "tipo_documento": document_type,
-                    "nro_documento": document_number,
-                },
+                document_type=document_type,
+                document_number=document_number,
             )
-        except APIError as error:
+        except (APIError, ValueError) as error:
             st.session_state.pop("client_to_update", None)
             st.error(str(error))
 
@@ -604,18 +599,15 @@ def _render_new_sale(api_url: str, token: str) -> None:
         lookup_submitted = st.form_submit_button("Identificar cliente")
     if lookup_submitted:
         try:
-            st.session_state["sale_client"] = _api_request(
-                "GET",
-                "/clientes/por-documento",
+            st.session_state["sale_client"] = lookup_client_by_document(
+                _api_request,
                 api_url=api_url,
                 token=token,
-                params={
-                    "tipo_documento": document_type,
-                    "nro_documento": document_number.strip(),
-                },
+                document_type=document_type,
+                document_number=document_number,
             )
             st.session_state["sale_cart"] = []
-        except APIError as error:
+        except (APIError, ValueError) as error:
             st.session_state.pop("sale_client", None)
             st.error(str(error))
 

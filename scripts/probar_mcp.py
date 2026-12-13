@@ -14,6 +14,7 @@ from mcp.types import CallToolResult
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 DB_SERVER_PATH = ROOT_DIR / "mcp_servers" / "db_server.py"
+RAG_SERVER_PATH = ROOT_DIR / "mcp_servers" / "rag_server.py"
 
 
 def _imprimir_resultado(resultado: CallToolResult) -> int:
@@ -42,7 +43,7 @@ async def _llamar_herramienta_http(
 
 
 async def _llamar_herramienta_stdio(
-    servidor: Path, herramienta: str, argumentos: dict[str, str]
+    servidor: Path, herramienta: str, argumentos: dict[str, str | int]
 ) -> int:
     parametros = StdioServerParameters(
         command=sys.executable,
@@ -59,8 +60,10 @@ async def _llamar_herramienta_stdio(
     return _imprimir_resultado(resultado)
 
 
-def _parsear_argumentos(argumentos: list[str]) -> dict[str, str]:
-    resultado: dict[str, str] = {}
+def _parsear_argumentos(
+    argumentos: list[str], enteros: frozenset[str] = frozenset()
+) -> dict[str, str | int]:
+    resultado: dict[str, str | int] = {}
     for argumento in argumentos:
         nombre, separador, valor = argumento.partition("=")
         if not separador or not nombre:
@@ -69,7 +72,15 @@ def _parsear_argumentos(argumentos: list[str]) -> dict[str, str]:
             )
         if nombre in resultado:
             raise ValueError(f"El argumento '{nombre}' está repetido")
-        resultado[nombre] = valor
+        if nombre in enteros:
+            try:
+                resultado[nombre] = int(valor)
+            except ValueError as exc:
+                raise ValueError(
+                    f"El argumento '{nombre}' debe ser un entero"
+                ) from exc
+        else:
+            resultado[nombre] = valor
     return resultado
 
 
@@ -79,7 +90,10 @@ def main() -> int:
     parser.add_argument(
         "servidor",
         nargs="?",
-        help="Ruta mcp_servers/db_server.py para usar transporte stdio",
+        help=(
+            "Ruta mcp_servers/db_server.py o mcp_servers/rag_server.py "
+            "para usar transporte stdio"
+        ),
     )
     parser.add_argument(
         "nombre_herramienta",
@@ -113,12 +127,22 @@ def main() -> int:
     if not ruta_servidor.is_absolute():
         ruta_servidor = ROOT_DIR / ruta_servidor
     ruta_servidor = ruta_servidor.resolve()
-    if ruta_servidor != DB_SERVER_PATH.resolve():
-        parser.error("Solo se admite el servidor mcp_servers/db_server.py por stdio")
+    servidores_stdio = {DB_SERVER_PATH.resolve(), RAG_SERVER_PATH.resolve()}
+    if ruta_servidor not in servidores_stdio:
+        parser.error(
+            "Solo se admiten mcp_servers/db_server.py y "
+            "mcp_servers/rag_server.py por stdio"
+        )
     if not ruta_servidor.is_file():
         parser.error(f"No existe el servidor MCP: {ruta_servidor}")
+    enteros = (
+        frozenset({"cantidad"})
+        if ruta_servidor == RAG_SERVER_PATH.resolve()
+        and args.nombre_herramienta == "buscar_codigo"
+        else frozenset()
+    )
     try:
-        argumentos = _parsear_argumentos(args.argumentos_mcp)
+        argumentos = _parsear_argumentos(args.argumentos_mcp, enteros)
     except ValueError as exc:
         parser.error(str(exc))
     return asyncio.run(

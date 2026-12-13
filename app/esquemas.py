@@ -128,6 +128,11 @@ class RespuestaProducto(BaseModel):
     estado: str
 
 
+class RespuestaDisponibilidadProducto(BaseModel):
+    disponible: bool
+    stock: int
+
+
 class RespuestaCaracteristicaProducto(BaseModel):
     item: int
     nombre: str

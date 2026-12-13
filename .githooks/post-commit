@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+
+raiz=$(git rev-parse --show-toplevel)
+cd "$raiz"
+
+cambios=$(git diff-tree --root --no-commit-id --name-only --no-renames -r HEAD -- '*.py' '*.md')
+if [ -z "$cambios" ]; then
+    exit 0
+fi
+
+poetry run python rag/indexar.py --incremental-commit

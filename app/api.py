@@ -17,6 +17,7 @@ from app.esquemas import (
     RespuestaCaracteristicaProducto,
     RespuestaCliente,
     RespuestaDetalleProducto,
+    RespuestaDisponibilidadProducto,
     RespuestaEmpleado,
     RespuestaProducto,
     RespuestaToken,
@@ -441,6 +442,28 @@ def buscar_productos(
         )
         for product, category, subcategory, brand in rows
     ]
+
+
+@product_router.get(
+    "/{producto_id}/disponible",
+    response_model=RespuestaDisponibilidadProducto,
+)
+def consultar_disponibilidad_producto(
+    producto_id: int,
+    cantidad: int = Query(ge=1),
+    session: Session = database_session_dependency,
+    _seller: AuthenticatedEmployee = seller_dependency,
+) -> RespuestaDisponibilidadProducto:
+    stock = session.scalar(
+        select(Producto.stock).where(Producto.id_producto == producto_id)
+    )
+    if stock is None:
+        raise HTTPException(status_code=404, detail="Producto no encontrado.")
+
+    return RespuestaDisponibilidadProducto(
+        disponible=cantidad <= stock,
+        stock=stock,
+    )
 
 
 @product_router.get("/{id_producto}", response_model=RespuestaDetalleProducto)
